@@ -68,7 +68,7 @@ const Register = () => {
         <AuthLeftContent />
 
         <section className="flex-1 flex flex-col justify-center items-center px-lg bg-surface relative overflow-y-auto py-xl">
-          <div className="w-full max-w-[440px]">
+          <div className="w-full max-w-110">
             {/* Mobile Brand Header */}
             <div className="lg:hidden flex items-center gap-sm mb-lg">
               <span className="font-headline-lg text-headline-lg text-primary font-black">
@@ -88,7 +88,7 @@ const Register = () => {
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-md">
               {/* Full Name */}
-              <div className="space-y-[4px]">
+              <div className="space-y-1">
                 <Label
                   htmlFor="full-name"
                   className="font-label-md text-label-md text-on-surface-variant uppercase"
@@ -110,7 +110,7 @@ const Register = () => {
               </div>
 
               {/* Email */}
-              <div className="space-y-[4px]">
+              <div className="space-y-1">
                 <Label
                   htmlFor="email"
                   className="font-label-md text-label-md text-on-surface-variant uppercase"
@@ -134,7 +134,7 @@ const Register = () => {
               {/* Password & Confirm Password side by side */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
                 {/* Password */}
-                <div className="space-y-[4px]">
+                <div className="space-y-1">
                   <Label
                     htmlFor="password"
                     className="font-label-md text-label-md text-on-surface-variant uppercase"
@@ -167,7 +167,7 @@ const Register = () => {
                 </div>
 
                 {/* Confirm Password */}
-                <div className="space-y-[4px]">
+                <div className="space-y-1">
                   <Label
                     htmlFor="confirm-password"
                     className="font-label-md text-label-md text-on-surface-variant uppercase"

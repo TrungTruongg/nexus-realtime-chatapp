@@ -5,8 +5,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-
 @theme {
   /* ===== COLORS ===== */
   --color-secondary-container: #00ccf9;
@@ -113,4 +111,51 @@
   --text-label-md--line-height: 1;
   --text-label-md--letter-spacing: 0.05em;
   --text-label-md--font-weight: 600;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.dark {
+  --color-background: #111416;
+  --color-surface: #15191c;
+  --color-surface-bright: #24292d;
+  --color-surface-dim: #0e1113;
+  --color-surface-container-lowest: #0b0d0f;
+  --color-surface-container-low: #1a1f23;
+  --color-surface-container: #20262b;
+  --color-surface-container-high: #2a3036;
+  --color-surface-container-highest: #343b42;
+  --color-surface-variant: #424a54;
+  --color-on-background: #eef1f4;
+  --color-on-surface: #eef1f4;
+  --color-on-surface-variant: #c5cbd3;
+  --color-outline: #98a1ac;
+  --color-outline-variant: #4f5964;
+  --color-primary: #9bbcff;
+  --color-primary-container: #2d62c8;
+  --color-on-primary: #061a3d;
+  --color-on-primary-container: #eef4ff;
+  --color-secondary: #76dbff;
+  --color-secondary-container: #004d60;
+  --color-on-secondary-container: #d8f5ff;
+  --color-tertiary: #c9b4ff;
+  --color-tertiary-container: #5632b7;
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-inverse-surface: #eef1f4;
+  --color-inverse-on-surface: #202428;
+  color-scheme: dark;
 }

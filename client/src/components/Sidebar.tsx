@@ -4,9 +4,15 @@ import {
   MessageSquareTextIcon,
   Settings,
   Users,
+  Compass,
+  X,
   type LucideIcon,
+  UserRound,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { Avatar, AvatarImage } from "./ui/avatar";
+import { useUser } from "./context/UserContext";
+import { formatLastLogin } from "@/components/utils/helper";
 
 const MENU_ITEMS: Array<{
   label: string;
@@ -29,44 +35,81 @@ const MENU_ITEMS: Array<{
     icon: Users,
   },
   {
+    label: "Discovers",
+    path: "/discovers",
+    icon: Compass,
+  },
+  {
     label: "Settings",
     path: "/settings",
     icon: Settings,
   },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({
+  isOpen,
+  onClose,
+}: {
+  isOpen?: boolean;
+  onClose?: () => void;
+}) => {
   const navigate = useNavigate();
+  const { user } = useUser();
   const location = useLocation();
   const handleNavigate = (path: string) => {
     navigate(path);
+    onClose?.();
   };
+
   return (
-    <nav className="bg-surface/70 backdrop-blur-xl h-screen w-70 fixed left-0 top-0 border-r border-white/20 shadow-md flex flex-col py-lg z-50">
-      <div className="px-md mb-xl">
+    <nav
+      className={cn(
+        "bg-surface/95 backdrop-blur-xl h-dvh border-r border-white/20 shadow-md flex flex-col py-lg z-50 overflow-y-auto",
+        "fixed left-0 top-0 lg:static lg:flex lg:shrink-0",
+        "transition-transform duration-300 ease-in-out",
+        isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+        "w-[min(20rem,85vw)] lg:w-70 lg:max-w-none",
+      )}
+    >
+      <div className="lg:hidden px-md pb-md flex items-center justify-between border-b border-white/20">
+        <div>
+          <h1 className="font-display-lg text-display-lg text-primary">Nexus</h1>
+        </div>
+        <button
+          className="p-2 rounded-full bg-surface-container-high hover:bg-surface-container transition-colors"
+          onClick={onClose}
+        >
+          <X />
+        </button>
+      </div>
+      <div className="hidden lg:block px-md mb-xl">
         <h1 className="font-display-lg text-display-lg text-primary">Nexus</h1>
       </div>
       <div className="flex-1 space-y-xs">
-        {/* <!-- User Profile Section --> */}
-        <div className="px-md mb-md flex items-center gap-sm">
+        {/* User Profile Section */}
+        <div className="px-md mb-md sm:py-md lg:py-xs flex items-center gap-sm">
           <div className="relative">
-            <img
-              className="w-12 h-12 rounded-full object-cover"
-              data-alt="A professional studio portrait of a modern tech professional with a warm smile. The individual is wearing a minimalist dark blazer over a white t-shirt. The background is a clean, out-of-focus modern office space with soft daylight and hints of electric blue interior accents, matching a professional high-end SaaS corporate aesthetic."
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgC-tDZMPsu1Nwb8uXfWPeIUd6UB7Cjp9WojUy9UD3aLOVaD1Vaf1-VjrCePtw1TM2QuQHzFoU4-F5GfscundPPh0lt9IdlFr4WqRr8Jj3sDAUhqdjmjKXTW52aXFPrdFZPRerMnZsXvQZueu5VlQ4PgWFXzr8UXYOqfSw3ATxxHq8TwT7jRMF_7gvnm7veafDVKGvwcQfAh4bXJID7FUcZuGwpM0vAh8ZwX0J2kjgH9qFMCj-LB7rCDAP4UOGOIl9XtPh1uyR"
-            />
+            <Avatar className="h-10 w-10 border-0!">
+              {user?.avatar ? (
+                <AvatarImage src={user?.avatar} alt="avatar" />
+              ) : (
+                <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
+                  <UserRound />
+                </div>
+              )}
+            </Avatar>
             <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full active-user-indicator"></span>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-title-md text-title-md text-on-surface">
-              Alex Rivera
+              {user?.fullName}
             </p>
             <p className="font-label-md text-label-md text-primary">
-              Active Now
+               {formatLastLogin(user?.lastLogin)}
             </p>
           </div>
         </div>
-        {/* <!-- Nav Links --> */}
+        {/* Nav Links */}
         {MENU_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -85,19 +128,10 @@ const Sidebar = () => {
               )}
             >
               <Icon />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </div>
           );
         })}
-      </div>
-      <div className="mt-auto px-md">
-        <a
-          className="flex items-center gap-md py-sm text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors"
-          href="#"
-        >
-          <span className="material-symbols-outlined">help</span>
-          <span>Help</span>
-        </a>
       </div>
     </nav>
   );

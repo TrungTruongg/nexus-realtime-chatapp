@@ -3,6 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import authRoutes from "./routes/authRoutes";
 import userRoutes from "./routes/userRoutes";
+import notificationRoutes from "./routes/notificationRoutes";
+import messageRoutes from "./routes/messageRoutes";
 import { connectDB } from "./config/database";
 
 const app: Express = express();
@@ -24,6 +26,8 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 // API Routes
 app.use("/api", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/messages", messageRoutes);
 
 // Start server
 app.listen(port, async () => {

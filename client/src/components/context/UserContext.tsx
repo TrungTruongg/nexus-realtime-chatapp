@@ -10,9 +10,12 @@ type User = {
   _id: string;
   fullName: string;
   email: string;
+  bio: string;
   password: string;
   avatar: string;
+  contacts: Array<string>;
   active?: Boolean;
+  lastLogin: string;
 } | null;
 
 type UserContextType = {
