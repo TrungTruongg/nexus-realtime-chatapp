@@ -7,10 +7,12 @@ import CoverImage from "@/assets/cover-image.png";
 import api from "@/api/axiosConfig";
 import { toast } from "sonner";
 import { useUser } from "../context/UserContext";
+import { useSocketContext } from "../context/SocketContext";
 import { createNotification } from "../utils/createNotification";
 
 const Discover = () => {
   const { user } = useUser();
+  const { onlineUsers } = useSocketContext();
   const [suggestUser, setSuggestUser] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<"all" | "name" | "email">("all");
@@ -106,7 +108,7 @@ const Discover = () => {
               <Search size={20} />
             </span>
             <Input
-              className="w-full h-14 pl-12 pr-4 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary/20 text-body-md kinetic-shadow transition-all group-focus-within:bg-white"
+              className="w-full h-14 pl-12 pr-4 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary/20 text-body-md kinetic-shadow transition-all"
               placeholder="Search people by name, email,..."
               type="text"
               value={searchTerm}
@@ -214,14 +216,14 @@ const Discover = () => {
         {/* Recommended People Section */}
         <section className="space-y-md pt-md">
           <h3 className="font-title-md text-title-md text-on-surface">
-            Suggest contact
+            Suggest contacts
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-md">
             {recommendedUsers.map((person: any) => (
               <div
                 key={person._id}
                 onClick={() => setSelectedUser(person)}
-                className="bg-surface-container-low p-md sm:p-lg rounded-2xl border border-white/40 flex flex-col items-center text-center space-y-sm kinetic-shadow min-w-0"
+                className="cursor-pointer bg-surface-container-low p-md sm:p-lg rounded-2xl border border-white/40 flex flex-col items-center text-center space-y-sm kinetic-shadow min-w-0"
               >
                 <Avatar className="w-16 h-16 mb-xs">
                   <AvatarImage src={person.avatar} />
@@ -278,12 +280,12 @@ const Discover = () => {
             </div>
           </div>
           <div className="px-lg pb-xl -mt-14 relative z-10 text-center flex flex-col items-center">
-            <div className="relative p-1 bg-white rounded-full kinetic-shadow">
-              <Avatar className="w-28 h-28 border-0! shadow-lg">
+            <div className="relative p-1 rounded-full kinetic-shadow">
+              <Avatar className="w-28 h-28 border-2 bg-surface border-white">
                 <AvatarImage src={selectedUser.avatar} />
                 <AvatarFallback>{selectedUser.fullName?.[0]}</AvatarFallback>
               </Avatar>
-              {selectedUser.isOnline && (
+              {onlineUsers.includes(selectedUser._id) && (
                 <div className="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
               )}
             </div>
@@ -350,7 +352,7 @@ const Discover = () => {
                 <UserPlus size={18} />
                 Add Friend
               </Button>
-              <Button size="lg" className="w-full py-md bg-white border border-outline-variant text-primary rounded-2xl font-title-md text-title-md kinetic-shadow hover:bg-surface-container-low active:scale-95 transition-all flex items-center justify-center gap-md">
+              <Button size="lg" className="w-full py-md border bg-surface-container/10 border-outline-variant text-primary rounded-2xl font-title-md text-title-md kinetic-shadow hover:bg-surface-container-low active:scale-95 transition-all flex items-center justify-center gap-md">
                 <Send size={18} />
                 Send Message
               </Button>

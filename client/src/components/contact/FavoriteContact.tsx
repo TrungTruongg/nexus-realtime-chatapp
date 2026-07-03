@@ -1,9 +1,15 @@
-import { Star, UserRound } from "lucide-react";
+import { Star } from "lucide-react";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { useNavigate } from "react-router-dom";
 
-const FavoriteContact = ({ favContacts }: { favContacts: any[] }) => {
+const FavoriteContact = ({
+  favContacts,
+  onlineUsers,
+}: {
+  favContacts: any[];
+  onlineUsers: string[];
+}) => {
   const navigate = useNavigate();
   return (
     <section aria-labelledby="favorites-heading">
@@ -32,12 +38,14 @@ const FavoriteContact = ({ favContacts }: { favContacts: any[] }) => {
                   {person?.avatar ? (
                     <AvatarImage src={person.avatar} alt="avatar" />
                   ) : (
-                    <div className="bg-[#f5f5f5] border-0 rounded-full w-full h-full flex items-center justify-center">
-                      <UserRound size={20} />
+                    <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
+                      <span className="font-bold text-on-surface">
+                        {person.fullName?.[0]}
+                      </span>
                     </div>
                   )}
                 </Avatar>
-                {person.isOnline && (
+                {onlineUsers.includes(person._id) && (
                   <span className="absolute bottom-1 right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></span>
                 )}
               </div>

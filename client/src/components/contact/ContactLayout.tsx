@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import api from "@/api/axiosConfig";
 import { useUser } from "../context/UserContext";
+import { useSocketContext } from "../context/SocketContext";
 import FavoriteContact from "./FavoriteContact";
 import AllContact from "./AllContact";
 
 const ContactLayout = () => {
   const { user } = useUser();
+  const { onlineUsers } = useSocketContext();
   const [contactDetails, setContactDetails] = useState<any[]>([]);
 
   const fetchContactDetails = async () => {
@@ -84,7 +86,7 @@ const ContactLayout = () => {
 
   return (
     <div className="h-full overflow-y-auto p-md sm:p-lg lg:p-xl space-y-lg lg:space-y-xl max-w-full mx-auto">
-      <FavoriteContact favContacts={favContacts} />
+      <FavoriteContact favContacts={favContacts} onlineUsers={onlineUsers} />
       {/* <section aria-labelledby="recent-heading">
         <div className="flex items-center gap-sm mb-md">
           <Clock className="text-secondary" />
@@ -149,7 +151,7 @@ const ContactLayout = () => {
         </div>
       </section> */}
 
-      <AllContact groupedContacts={groupedContacts} handleAddFavorite={handleAddFavorite} />
+      <AllContact groupedContacts={groupedContacts} handleAddFavorite={handleAddFavorite} onlineUsers={onlineUsers} />
     </div>
   );
 };

@@ -7,9 +7,11 @@ import { useNavigate } from "react-router-dom";
 const AllContact = ({
   groupedContacts,
   handleAddFavorite,
+  // onlineUsers, // Available for future use to show online status
 }: {
   groupedContacts: any[];
   handleAddFavorite: any;
+  onlineUsers: string[];
 }) => {
   const navigate = useNavigate();
   return (
@@ -25,12 +27,12 @@ const AllContact = ({
           </h3>
         </div>
         <div className="flex gap-xs bg-surface-container-high p-0.5 rounded-lg">
-          <Button className="bg-white! px-md py-xs rounded-md shadow-sm text-primary font-bold">
+          <button className="px-md py-xs rounded-md shadow-sm text-primary font-bold">
             <List size={20} />
-          </Button>
-          <Button className="bg-white/50! px-md py-xs rounded-md text-on-surface-variant hover:bg-white/50">
+          </button>
+          <button className="px-md py-xs rounded-md text-on-surface-variant hover:bg-white/50">
             <Grid2X2 size={20} />
-          </Button>
+          </button>
         </div>
       </div>
       <div className="space-y-sm">
@@ -54,7 +56,7 @@ const AllContact = ({
                       {person?.avatar ? (
                         <AvatarImage src={person.avatar} alt="avatar" />
                       ) : (
-                        <div className="bg-[#f5f5f5] border-0 rounded-full w-full h-full flex items-center justify-center">
+                        <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
                           <span className="font-bold text-on-surface">
                             {person.fullName?.[0]}
                           </span>

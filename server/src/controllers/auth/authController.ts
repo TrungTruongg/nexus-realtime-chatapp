@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { ObjectId } from "mongodb";
 import client from "../../config/database";
 
@@ -164,13 +164,13 @@ export const login = async (req: Request, res: Response) => {
     }
 
     const token = jwt.sign(
-      { id: user._id, msnv: user.msnv, roles: user.role },
+      { id: user._id, email: user.email },
       JWT_SECRET,
       { expiresIn: "7d" },
     );
 
     const newRefreshToken = jwt.sign(
-      { id: user._id, email: user.email, roles: user.role },
+      { id: user._id, email: user.email },
       JWT_REFRESH_SECRET,
       { expiresIn: "7d" },
     );
@@ -220,5 +220,85 @@ export const logout = async (req: Request, res: Response) => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
     res.status(500).json({ error: message });
+  }
+};
+
+//Google Login
+export const googleAuth = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const collection = getDB().collection("users");
+
+    const { email, name, picture, family_name, given_name } = req.body;
+
+    if (!email || !name) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and name are required from Google",
+      });
+    }
+
+    // Find user by email
+    let user = await collection.findOne({
+      email: email.toLowerCase(),
+    });
+
+    if (!user) {
+      const randomPassword = Math.random().toString(36).slice(-8);
+      const hashedPassword = await bcrypt.hash(randomPassword, 10);
+
+      const newUser = {
+        fullName: given_name + " " + family_name,
+        username: email.split("@")[0],
+        email: email.toLowerCase(),
+        password: hashedPassword,
+        avatar: picture || null,   
+        authProvider: "google",
+        is_active: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastLogin: new Date(),
+      };
+
+      const result = await collection.insertOne(newUser);
+      user = { ...newUser, _id: result.insertedId };
+    } else {    
+      await collection.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            lastLogin: new Date(),
+            avatar: picture || user.avatar,
+            is_active: true,
+          },
+        },
+      );
+    }
+
+    const token = jwt.sign(
+      { id: user._id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    const { password: _, ...userResponse } = user;
+
+    res.json({
+      success: true,
+      data: {
+        user: {
+          _id: userResponse._id,
+          fullName: userResponse.fullName,
+          email: userResponse.email,
+          avatar: userResponse.avatar,
+          authProvider: userResponse.authProvider || "google",
+          lastLogin: userResponse.lastLogin,
+        },
+        token,
+      },
+      message: "Google login successful",
+    });
+  } catch (error) {
+    console.error("Google auth error:", error);
+    next(error);
   }
 };

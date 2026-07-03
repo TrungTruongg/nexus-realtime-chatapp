@@ -5,8 +5,8 @@ const AuthLeftContent = () => {
   return (
     <section className="hidden lg:flex flex-1 min-h-screen relative items-center justify-center bg-primary overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-secondary-container/20 rounded-full blur-[100px]"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-tertiary-container/30 rounded-full blur-[120px]"></div>
+        <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-secondary-container/20 rounded-full blur-[100px]"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-150 h-150 bg-tertiary-container/30 rounded-full blur-[120px]"></div>
       </div>
 
       {/* Content Container */}
@@ -25,7 +25,7 @@ const AuthLeftContent = () => {
         </p>
 
         {/* Abstract 3D Hero Graphic */}
-        <div className="w-full h-96 rounded-xl overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-700">
+        <div className="w-full h-96 rounded-xl overflow-hidden shadow-2xl">
           <img
             src={BgLogin}
             alt="login image"

@@ -1,19 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { SendHorizonal, UserRound } from "lucide-react";
-import { Avatar } from "./ui/avatar";
+import { SendHorizonal } from "lucide-react";
+import { Avatar, AvatarImage } from "./ui/avatar";
 import api from "@/api/axiosConfig";
 import { useUser } from "./context/UserContext";
 import { Textarea } from "./ui/textarea";
+import { useSocketContext } from "./context/SocketContext";
 
 const Message = () => {
   const { contactId } = useParams<{ contactId: string }>();
   const { user } = useUser();
   const navigate = useNavigate();
+  const { socket, isConnected, onlineUsers } = useSocketContext();
   const [contacts, setContacts] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
+  const [lastMessages, setLastMessages] = useState<Record<string, any>>({});
   const [messageDraft, setMessageDraft] = useState("");
+  // const [isTyping, setIsTyping] = useState(false); // For typing indicator UI
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const activeContact = useMemo(
@@ -29,11 +33,14 @@ const Message = () => {
       const allUsers = res.data || [];
       const currentUser = allUsers.find((item: any) => item._id === user._id);
       const contactIds = Array.isArray(currentUser?.contacts)
-        ? currentUser.contacts.map((c: any) => {
-            if (typeof c === "string") return c;
-            if (c && typeof c === "object") return c.contactId || c.id || c._id;
-            return null;
-          }).filter(Boolean)
+        ? currentUser.contacts
+            .map((c: any) => {
+              if (typeof c === "string") return c;
+              if (c && typeof c === "object")
+                return c.contactId || c.id || c._id;
+              return null;
+            })
+            .filter(Boolean)
         : [];
       const matchedContacts = allUsers.filter((item: any) =>
         contactIds.includes(item._id),
@@ -57,6 +64,25 @@ const Message = () => {
     }
   };
 
+  const fetchAllLastMessages = async (contactList: any[]) => {
+    if (!user?._id) return;
+    const results: Record<string, any> = {};
+
+    await Promise.all(
+      contactList.map(async (person) => {
+        try {
+          const res = await api.get(
+            `/messages/conversation?user1=${user._id}&user2=${person._id}`,
+          );
+          const msgs = res.data || [];
+          results[person._id] = msgs[msgs.length - 1] ?? null;
+        } catch {}
+      }),
+    );
+
+    setLastMessages(results);
+  };
+
   const sendMessage = async () => {
     if (!user?._id || !contactId || !messageDraft.trim()) return;
 
@@ -67,8 +93,18 @@ const Message = () => {
         content: messageDraft.trim(),
       });
 
-      setMessages((prev) => [...prev, res.data.message]);
+      const newMessage = res.data.message;
+
+      setMessages((prev) => [...prev, newMessage]);
       setMessageDraft("");
+
+      if (socket && isConnected) {
+        socket.emit("message:send", {
+          senderId: user._id,
+          recipientId: contactId,
+          message: newMessage,
+        });
+      }
     } catch (error) {
       console.error("Failed to send message:", error);
     }
@@ -79,37 +115,86 @@ const Message = () => {
   }, [user?._id]);
 
   useEffect(() => {
+    if (contacts.length > 0) {
+      fetchAllLastMessages(contacts);
+    }
+  }, [contacts]);
+
+  useEffect(() => {
     if (contacts.length === 0) return;
     if (!contactId) {
       navigate(`/messages/${contacts[0]._id}`, { replace: true });
       return;
     }
-
+    setMessages([]);
     fetchMessages(contactId);
 
-    const intervalId = window.setInterval(() => {
-      fetchMessages(contactId);
-    }, 1500);
+    if (socket && isConnected) {
+      socket.on("message:receive", (data: any) => {
+        if (data.senderId === contactId) {
+          setMessages((prev) => {
+            const exists = prev.some((msg) => msg._id === data._id);
+            if (exists) return prev;
+            return [...prev, data];
+          });
+        }
+      });
 
-    return () => window.clearInterval(intervalId);
-  }, [contacts, contactId, navigate]);
+      socket.on("typing:indicator", (data: any) => {
+        if (data.senderId === contactId) {
+          // setIsTyping(true); // Implement UI for typing indicator
+        }
+      });
+
+      socket.on("typing:stop", (data: any) => {
+        if (data.senderId === contactId) {
+          // setIsTyping(false);
+        }
+      });
+    }
+
+    return () => {
+      if (socket) {
+        socket.off("message:receive");
+        socket.off("typing:indicator");
+        socket.off("typing:stop");
+      }
+    };
+  }, [contacts, contactId, navigate, socket, isConnected]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useEffect(() => {
+    if (!socket || !isConnected) return;
+
+    socket.on("message:receive", (data: any) => {
+      setLastMessages((prev) => ({
+        ...prev,
+        [data.senderId]: data,
+      }));
+
+      if (data.senderId === contactId) {
+        setMessages((prev) => {
+          const exists = prev.some((msg) => msg._id === data._id);
+          if (exists) return prev;
+          return [...prev, data];
+        });
+      }
+    });
+
+    return () => {
+      socket.off("message:receive");
+    };
+  }, [socket, isConnected, contactId]);
+
   const conversationList = useMemo(() => {
     return contacts.map((person) => ({
       ...person,
-      lastMessage: messages
-        .filter(
-          (msg) =>
-            (msg.senderId === person._id && msg.recipientId === user?._id) ||
-            (msg.recipientId === person._id && msg.senderId === user?._id),
-        )
-        .slice(-1)[0],
+      lastMessage: lastMessages[person._id] ?? null,
     }));
-  }, [contacts, messages, user?._id]);
+  }, [contacts, lastMessages]);
   return (
     <div className="flex h-full min-h-[calc(100dvh-8.5rem)] w-full flex-col overflow-hidden lg:min-h-0 lg:flex-row">
       {/* Conversation List */}
@@ -141,20 +226,24 @@ const Message = () => {
                   className={`w-full min-w-0 text-left p-md rounded-2xl transition-all flex items-center gap-md ${isActive ? "bg-primary/10 border border-primary" : "hover:bg-surface-container-high"}`}
                 >
                   <div className="relative">
-                    {person.avatar ? (
-                      <img
-                        className="w-14 h-14 rounded-full object-cover"
-                        src={person.avatar}
-                        alt={person.fullName}
-                      />
-                    ) : (
-                      <Avatar className="w-14 h-14 border-0!">
+                    <Avatar className="w-14 h-14 border-0!">
+                      {person?.avatar ? (
+                        <AvatarImage src={person.avatar} alt="avatar" />
+                      ) : (
                         <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
-                          <UserRound />
+                          <span className="font-bold text-on-surface">
+                            {person.fullName?.[0]}
+                          </span>
                         </div>
-                      </Avatar>
-                    )}
-                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white"></span>
+                      )}
+                    </Avatar>
+                    <span
+                      className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                        onlineUsers.includes(person._id)
+                          ? "bg-green-500"
+                          : "bg-gray-400"
+                      }`}
+                    ></span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-center">
@@ -185,27 +274,35 @@ const Message = () => {
         <header className="min-h-16 w-full sticky top-0 bg-surface/70 backdrop-blur-xl border-b border-white/20 shadow-sm flex justify-between items-center gap-sm px-md sm:px-lg z-30">
           <div className="flex min-w-0 items-center gap-md">
             <div className="relative">
-              {activeContact?.avatar ? (
-                <img
-                  className="w-10 h-10 rounded-full object-cover"
-                  src={activeContact.avatar}
-                  alt={activeContact.fullName}
-                />
-              ) : (
-                <Avatar className="w-10 h-10 border-0!">
+              <Avatar className="w-10 h-10 border-0!">
+                {activeContact?.avatar ? (
+                  <AvatarImage src={activeContact?.avatar} alt="avatar" />
+                ) : (
                   <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
-                    <UserRound />
+                    <span className="font-bold text-on-surface">
+                      {activeContact?.fullName?.[0]}
+                    </span>
                   </div>
-                </Avatar>
-              )}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full active-user-indicator"></span>
+                )}
+              </Avatar>
+              <span
+                className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${
+                  onlineUsers.includes(contactId || "")
+                    ? "bg-green-500"
+                    : "bg-gray-400"
+                }`}
+              ></span>
             </div>
             <div className="min-w-0">
               <h2 className="font-title-md text-title-md text-primary font-bold truncate">
                 {activeContact?.fullName ?? "Select a contact"}
               </h2>
               <p className="text-[10px] uppercase tracking-wider text-green-600 font-bold">
-                {activeContact ? "Online" : "No contact selected"}
+                {activeContact && onlineUsers.includes(contactId || "")
+                  ? "Online"
+                  : activeContact
+                    ? "Offline"
+                    : "No contact selected"}
               </p>
             </div>
           </div>
@@ -287,7 +384,7 @@ const Message = () => {
                 }
               }}
               rows={2}
-              className="max-h-32 min-h-11 w-full resize-none px-md py-sm bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary/20 placeholder:text-outline font-body-sm text-body-sm"
+              className="max-h-32 min-h-11 w-full resize-none px-md py-sm bg-surface-container-low border-none rounded-xl focus:ring-0! placeholder:text-outline font-body-sm text-body-sm"
               placeholder="Type a message..."
             />
             <Button

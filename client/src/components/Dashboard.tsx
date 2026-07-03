@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "./context/UserContext";
+import { useSocketContext } from "./context/SocketContext";
 import { useEffect, useMemo, useState } from "react";
 import api from "@/api/axiosConfig";
 import { Avatar, AvatarImage } from "./ui/avatar";
@@ -9,17 +10,20 @@ import {
   Settings,
   Users,
   Compass,
-  UserRound,
 } from "lucide-react";
 import { Spinner } from "./ui/spinner";
 
 const Dashboard = () => {
   const { user } = useUser();
+  const { onlineUsers } = useSocketContext();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [contacts, setContacts] = useState<any[]>([]);
   const [recentChats, setRecentChats] = useState<any[]>([]);
-  const onlineCount = contacts.filter((c) => c.isOnline).length;
+
+  const onlineCount = contacts.filter((c) =>
+    onlineUsers.includes(c._id),
+  ).length;
   const fetchContacts = async () => {
     if (!user?._id) return;
 
@@ -154,12 +158,14 @@ const Dashboard = () => {
                   onClick={() => navigate(`/messages/${person._id}`)}
                   className="glass-panel p-md rounded-xl flex items-center gap-md cursor-pointer group min-w-0"
                 >
-                  <Avatar className="h-10 w-10 border-0!">
+                  <Avatar className="w-10 h-10 border-0!">
                     {person?.avatar ? (
-                      <AvatarImage src={person?.avatar} alt="avatar" />
+                      <AvatarImage src={person.avatar} alt="avatar" />
                     ) : (
                       <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
-                        <UserRound />
+                        <span className="font-bold text-on-surface">
+                          {person.fullName?.[0]}
+                        </span>
                       </div>
                     )}
                   </Avatar>
@@ -188,7 +194,7 @@ const Dashboard = () => {
             )}
           </div>
         </section>
-        {/* Section 3: Active Contacts (35%) */}
+        {/* Section 3: Active Contacts */}
         <section className="lg:col-span-4 space-y-md">
           <div className="flex items-center justify-between px-xs">
             <h3 className="font-title-md text-title-md text-on-surface">
@@ -202,23 +208,25 @@ const Dashboard = () => {
               </p>
             ) : (
               contacts
-                .filter((c) => c.isOnline)
+                .filter((c) => onlineUsers.includes(c._id))
                 .map((person) => (
                   <div
-                    key={person.id}
+                    key={person._id}
                     className="flex min-w-0 items-center gap-md py-sm hover:bg-primary/5 rounded-lg transition-colors px-sm cursor-pointer"
                   >
                     <div className="relative">
-                      <Avatar className="h-10 w-10 border-0!">
+                      <Avatar className="w-10 h-10 border-0!">
                         {person?.avatar ? (
-                          <AvatarImage src={person?.avatar} alt="avatar" />
+                          <AvatarImage src={person.avatar} alt="avatar" />
                         ) : (
-                          <div className="bg-[#f5f5f5] border-0 rounded-full w-full h-full flex items-center justify-center">
-                            <UserRound />
+                          <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
+                            <span className="font-bold text-on-surface">
+                              {person.fullName?.[0]}
+                            </span>
                           </div>
                         )}
                       </Avatar>
-                      {person.isOnline && (
+                      {onlineUsers.includes(person._id) && (
                         <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
                       )}
                     </div>

@@ -22,7 +22,6 @@ import {
   Palette,
   ShieldCog,
   Sun,
-  UserRound,
 } from "lucide-react";
 import { useUser } from "./context/UserContext";
 import api from "@/api/axiosConfig";
@@ -198,12 +197,14 @@ const Setting = () => {
             onClick={() => fileInputRef.current?.click()}
             className="w-32 h-32 rounded-full border-4 border-white dark:border-surface-variant shadow-lg overflow-hidden relative transition-transform duration-300 group-hover:scale-[1.02]"
           >
-            <Avatar className="w-full h-full object-cover border-0!">
+            <Avatar className="w-full h-full border-0!">
               {user?.avatar ? (
                 <AvatarImage src={previewUrl || user?.avatar} alt="avatar" />
               ) : (
                 <div className="border-0 rounded-full w-full h-full flex items-center justify-center">
-                  <UserRound />
+                  <span className="font-bold text-on-surface">
+                    {user?.fullName?.[0]}
+                  </span>
                 </div>
               )}
             </Avatar>

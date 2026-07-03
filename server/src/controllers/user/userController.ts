@@ -12,7 +12,6 @@ const getUserIdList = (value: unknown) => {
     .map((item) => {
       if (typeof item === "string") return item.toString();
       if (item && typeof item === "object") {
-        // support different shapes: { contactId }, { id }, { _id }
         return (
           (item as any).contactId || (item as any).id || (item as any)._id || ""
         ).toString();
