@@ -1,12 +1,67 @@
+import { useGoogleLogin } from "@react-oauth/google";
 import { Button } from "../ui/button";
+import { useState } from "react";
+import { useUser } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
+import api from "@/api/axiosConfig";
 
-const SocialLogin = ({ onGoogleLogin }: { onGoogleLogin: () => void }) => {
-  
+const SocialLogin = () => {
+  const [loading, setLoading] = useState(false);
+  const { setUser } = useUser();
+  const navigate = useNavigate();
+
+  const handleGoogleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        setLoading(true);
+
+        const googleUserRes = await fetch(
+          `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenResponse.access_token}`,
+          {
+            headers: {
+              Authorization: `Bearer ${tokenResponse.access_token}`,
+            },
+          },
+        );
+
+        const googleUser = await googleUserRes.json();
+
+        const response = await api.post("/auth/google", {
+          email: googleUser.email,
+          name: googleUser.name,
+          picture: googleUser.picture,
+          given_name: googleUser.given_name,
+          family_name: googleUser.family_name,
+        });
+
+        if (response.data.success) {
+          const { token, refreshToken } = response.data.data;
+          const userData = response.data.data.user;
+
+          localStorage.setItem("token", token);
+          localStorage.setItem("auth", "true");
+          localStorage.setItem("user", JSON.stringify(userData));
+          localStorage.setItem("refreshToken", refreshToken);
+
+          setUser(userData);
+          navigate("/dashboard", { replace: true });
+        }
+      } catch (error: any) {
+        console.error("Google login error:", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    onError: (error) => {
+      console.error("Google OAuth error:", error);
+    },
+  });
+
   return (
     <div className="grid grid-cols-2 gap-md">
       <Button
         size="lg"
-        onClick={onGoogleLogin}
+        onClick={() => handleGoogleLogin()}
         className="flex items-center justify-center space-x-sm py-6 px-md bg-surface-container border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors group cursor-pointer"
       >
         <div className="w-5 h-5 flex items-center justify-center">
@@ -30,10 +85,13 @@ const SocialLogin = ({ onGoogleLogin }: { onGoogleLogin: () => void }) => {
           </svg>
         </div>
         <span className="font-body-sm text-body-sm font-semibold text-on-surface">
-          Google
+          {loading ? "Loading..." : "Google"}
         </span>
       </Button>
-      <Button size="lg" className="flex items-center justify-center space-x-sm py-6 px-md bg-black text-white rounded-lg hover:bg-black/90 transition-colors active:scale-[0.98] cursor-pointer">
+      <Button
+        size="lg"
+        className="flex items-center justify-center space-x-sm py-6 px-md bg-black text-white rounded-lg hover:bg-black/90 transition-colors active:scale-[0.98] cursor-pointer"
+      >
         <div className="w-5 h-5 flex items-center justify-center">
           <svg
             className="w-full h-full"

@@ -9,7 +9,6 @@ import api from "@/api/axiosConfig";
 import { toast } from "sonner";
 import AuthLeftContent from "./AuthLeftContent";
 import SocialLogin from "./SocialLogin";
-import { useGoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
   const { setUser } = useUser();
@@ -53,53 +52,6 @@ const Login = () => {
       setLoading(false);
     }
   };
-
-  const handleGoogleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        setLoading(true);
-
-        const googleUserRes = await fetch(
-          `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenResponse.access_token}`,
-          {
-            headers: {
-              Authorization: `Bearer ${tokenResponse.access_token}`,
-            },
-          },
-        );
-
-        const googleUser = await googleUserRes.json();
-
-        const response = await api.post("/auth/google", {
-          email: googleUser.email,
-          name: googleUser.name,
-          picture: googleUser.picture,
-          given_name: googleUser.given_name,
-          family_name: googleUser.family_name,
-        });
-
-        if (response.data.success) {
-          const { token, refreshToken } = response.data.data;
-          const userData = response.data.data.user;
-
-          localStorage.setItem("token", token);
-          localStorage.setItem("auth", "true");
-          localStorage.setItem("user", JSON.stringify(userData));
-          localStorage.setItem("refreshToken", refreshToken);
-
-          setUser(userData);
-          navigate("/dashboard", { replace: true });
-        }
-      } catch (error: any) {
-        console.error("Google login error:", error);
-      } finally {
-        setLoading(false);
-      }
-    },
-    onError: (error) => {
-      console.error("Google OAuth error:", error);
-    },
-  });
 
   return (
     <div className="bg-background text-on-background font-body-md min-h-screen flex overflow-hidden">
@@ -225,7 +177,7 @@ const Login = () => {
               </div>
             </div>
 
-            <SocialLogin onGoogleLogin={handleGoogleLogin} />
+            <SocialLogin />
 
             {/* Footer Text */}
             <p className="mt-xl text-center font-body-sm text-body-sm text-on-surface-variant">

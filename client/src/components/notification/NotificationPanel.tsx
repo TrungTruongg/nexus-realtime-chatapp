@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUser } from "../context/UserContext";
 import api from "@/api/axiosConfig";
 import { toast } from "sonner";
+import { BellOff } from "lucide-react";
 
 function NotificationPanel({
   open,
@@ -123,7 +124,9 @@ function NotificationPanel({
   const handleDeclineFriendRequest = async (notification: any) => {
     try {
       await api.delete(`/notifications/delete/${notification._id}`);
-      setNotifications((prev) => prev.filter((item) => item._id !== notification._id));
+      setNotifications((prev) =>
+        prev.filter((item) => item._id !== notification._id),
+      );
     } catch (error) {
       console.error("Error declining friend request:", error);
       toast.error("Failed to decline request.");
@@ -145,9 +148,9 @@ function NotificationPanel({
         ref={panelRef}
         className="absolute right-md top-xl w-full max-w-105 kinetic-shadow rounded-3xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300 origin-top-right"
       >
-        <div className="bg-white flex flex-col max-h-217.5">
+        <div className="bg-white dark:bg-black flex flex-col max-h-217.5">
           {/* Header */}
-          <div className="p-lg border-b border-white/20 flex justify-between items-center bg-white/40">
+          <div className="p-lg border-b border-white/20 flex justify-between items-center">
             <h2 className="font-title-md text-title-md text-on-surface">
               Notifications
             </h2>
@@ -162,7 +165,7 @@ function NotificationPanel({
           </div>
 
           {/* Tabs */}
-          <div className="px-lg pt-md flex gap-md border-b border-white/10 bg-white/20">
+          <div className="px-lg pt-md flex gap-md border-b border-white/10">
             {[
               { key: "all", label: "All" },
               { key: "message", label: "Messages" },
@@ -190,9 +193,7 @@ function NotificationPanel({
               </div>
             ) : filteredNotifs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-xl text-on-surface-variant text-body-sm gap-sm">
-                <span className="material-symbols-outlined text-4xl opacity-40">
-                  notifications_off
-                </span>
+                <BellOff className="text-4xl opacity-40" />
                 No notifications available
               </div>
             ) : (
@@ -203,7 +204,7 @@ function NotificationPanel({
                 return (
                   <div
                     key={notif._id}
-                    className="p-lg flex gap-md hover:bg-white/40 transition-colors cursor-pointer relative border-b border-white/5 group"
+                    className="p-lg flex gap-md  transition-colors cursor-pointer relative border-b border-white/5 group"
                   >
                     {/* Unread indicator */}
                     {isUnread && (
@@ -211,17 +212,17 @@ function NotificationPanel({
                     )}
 
                     {/* Avatar */}
-                    {(notif.type === "message" || notif.type === "friend-request") && sender ? (
-                      <Avatar className="w-12 h-12 shrink-0 border-2 border-white shadow-sm">
+                    {(notif.type === "message" ||
+                      notif.type === "friend-request") &&
+                    sender ? (
+                      <Avatar className="w-12 h-12 shrink-0 border border-white shadow-sm">
                         <AvatarImage src={sender.avatar} />
                         <AvatarFallback>{sender.fullName?.[0]}</AvatarFallback>
                       </Avatar>
                     ) : (
                       <div className="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-primary">
-                          {notif.type === "system"
-                            ? "person_add"
-                            : "update"}
+                          {notif.type === "system" ? "person_add" : "update"}
                         </span>
                       </div>
                     )}
@@ -293,7 +294,7 @@ function NotificationPanel({
           {/* Footer */}
           <button
             onClick={handleDeleteAll}
-            className="p-lg text-center font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors bg-white/40 border-t border-white/20"
+            className="p-lg cursor-pointer text-center font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors border-t border-white/20"
           >
             Delete All Notifications
           </button>
