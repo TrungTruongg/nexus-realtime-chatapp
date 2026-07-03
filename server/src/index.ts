@@ -15,7 +15,7 @@ const port = process.env.PORT || 6969;
 const corsOptions = {
   origin: [
     "http://localhost:5173",
-    "https://nexus-chat-realtime.vercel.app/",
+    "https://nexus-chat-realtime.vercel.app",
     "https://nexus-chat-realtime.vercel.app/login",
   ],
   credentials: true,
